@@ -1,5 +1,13 @@
 # CompLock
 
+## 简体中文版
+
+本分支基于上游 CompLock v0.1.0，界面使用简体中文，模组名称、文件路径和技术标识保留原文。下载本仓库发布页中的 Windows 版本后运行；程序未签名，Windows SmartScreen 可能显示警告。使用前请关闭 Deadlock 并确认游戏目录。
+
+本项目继续使用上游签名数据验证和更新机制。在线数据更新后新增或更改的内容可能暂时显示英文。上游项目及许可见 [jcStanii/Complock-App](https://github.com/jcStanii/Complock-App) 和 [LICENSE](LICENSE)。
+
+---
+
 Install the [CompLock pack](https://deadlockconfig.com/) for Deadlock on Windows or Linux. Choose your HUD, field of view and performance mods, then update them individually or all at once.
 
 **[Download for Windows](https://github.com/jcStanii/Complock-App/releases/latest/download/CompLock.exe)** · **[Download for Linux (x86-64)](https://github.com/jcStanii/Complock-App/releases/latest/download/CompLock-linux-x86_64.tar.gz)** · [Releases and checksums](https://github.com/jcStanii/Complock-App/releases/latest)

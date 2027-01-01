@@ -239,7 +239,7 @@ impl App {
                         }
                         Err(e) => {
                             self.pack = None;
-                            self.message(format!("Couldn’t load the pack. {e:#}"), true);
+                            self.message(format!("无法加载资源包。{e:#}"), true);
                         }
                     }
                 }
@@ -306,33 +306,33 @@ impl App {
             let plan = if remove {
                 install::removal(&cit, &steam::roots())?
             } else if let Some(row) = &only {
-                let pack = pack.as_deref().context("Refresh the pack first")?;
+                let pack = pack.as_deref().context("请先刷新资源包")?;
                 let selection = install::installed(pack, &cit)?;
                 let plan = install::plan(pack, &cit, &selection, Some(row), &steam::roots())?;
                 ensure!(
                     preview
                         .as_ref()
                         .is_some_and(|p| p.state_stamp(&cit) == plan.state_stamp(&cit)),
-                    "Saved selection changed. Check for updates again."
+                    "已保存的选择发生了变化，请重新检查更新。"
                 );
                 plan
             } else {
-                preview.context("Check the game folder again")?
+                preview.context("请重新检查游戏文件夹")?
             };
             files::execute(&cit, pack.as_deref(), &plan, |n| {
                 progress.store(n, Ordering::Relaxed)
             })?;
             let msg = if remove {
-                "Removed."
+                "已移除。"
             } else if plan.installed {
-                "Updated. Start Deadlock."
+                "已更新。请启动 Deadlock。"
             } else {
-                "Installed. Start Deadlock."
+                "已安装。请启动 Deadlock。"
             };
             let msg = if plan.preserved.is_empty() {
                 msg.to_owned()
             } else {
-                format!("{msg}  Kept {}", plan.preserved.join(", "))
+                format!("{msg}  已保留：{}", plan.preserved.join(", "))
             };
             Ok(if remove {
                 Outcome::Removed(msg)
@@ -352,14 +352,14 @@ impl App {
         match action {
             Action::Folder => {
                 let Some(folder) = rfd::FileDialog::new()
-                    .set_title("Choose Deadlock’s game folder")
+                    .set_title("选择 Deadlock 游戏文件夹")
                     .pick_folder()
                 else {
                     return;
                 };
                 let Some(cit) = steam::citadel(&folder) else {
                     self.message(
-                        "That isn’t Deadlock’s folder. Pick the folder named Deadlock.".into(),
+                        "这不是 Deadlock 游戏文件夹。请选择名为 Deadlock 的文件夹。".into(),
                         true,
                     );
                     return;
@@ -386,14 +386,13 @@ impl App {
                 }
             }
             Action::Log => {
-                log("Opened log");
+                log("已打开日志");
                 let _ = open::that_detached(steam::home().join("log.txt"));
             }
             Action::Remove if cfg!(target_os = "linux") => self.confirming_removal = true,
             Action::Remove => {
-                if confirm(
-                    "Remove the pack’s files from the game folder?\n\nOther mods in addons are left alone.",
-                ) {
+                if confirm("从游戏文件夹中移除资源包文件？\n\naddons 中的其他模组不会受到影响。")
+                {
                     self.run(ctx, true, None);
                 }
             }

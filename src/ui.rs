@@ -54,6 +54,18 @@ pub fn fonts(ctx: &Context) {
         .unwrap_or_default()
         .join("Fonts");
     let home = dirs::home_dir().unwrap_or_default();
+    let chinese = [
+        win.join("Deng.ttf"),
+        win.join("simhei.ttf"),
+        PathBuf::from("/usr/share/fonts/truetype/arphic/ukai.ttf"),
+        PathBuf::from("/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf"),
+    ]
+    .iter()
+    .find_map(|path| fs::read(path).ok());
+    if let Some(data) = chinese {
+        defs.font_data
+            .insert("chinese".into(), FontData::from_owned(data).into());
+    }
     for (family, segoe, bundled) in [
         (
             "body",
@@ -84,10 +96,88 @@ pub fn fonts(ctx: &Context) {
             .unwrap_or_else(|| FontData::from_static(bundled));
         defs.font_data.insert(family.into(), data.into());
         fallback.insert(0, family.into());
+        if defs.font_data.contains_key("chinese") {
+            fallback.insert(1, "chinese".into());
+        }
         defs.families
             .insert(FontFamily::Name(family.into()), fallback);
     }
     ctx.set_fonts(defs);
+}
+
+// Translate only known display text; unknown or updated pack content remains intact.
+fn zh(s: &str) -> &str {
+    match s {
+        "Engine fixes" => "引擎优化",
+        "Effects and map" => "特效与地图",
+        "Physics" => "物理效果",
+        "Visibility" => "视觉清晰度",
+        "HUD++" => "HUD++",
+        "gameinfo.gi" => "gameinfo.gi",
+        "Cleaner, lighter HUD with numeric cooldowns, team souls, and boss timers." => {
+            "更简洁轻量的 HUD，显示冷却时间数字、队伍灵魂数和首领计时。"
+        }
+        "Damage numbers" => "伤害数字",
+        "Vanilla damage" => "原版伤害数字",
+        "Cumulative damage" => "累计伤害数字",
+        "Hidden damage" => "隐藏伤害数字",
+        "CompLock's engine settings." => "CompLock 的引擎设置。",
+        "Optional settings" => "可选设置",
+        "Sound stack update cap" => "限制声音更新频率",
+        "Playing sounds update about 60 times a second instead of every frame." => {
+            "播放中的声音每秒更新约 60 次，而不是每帧更新。"
+        }
+        "Particle Pruning" => "粒子效果精简",
+        "Effects keep their shapes and warnings, without the glow, smoke and sparks." => {
+            "保留特效形状和警示，移除光晕、烟雾和火花。"
+        }
+        "Stock tracers and hit effects" => "原版弹道和命中特效",
+        "Reduced tracers and hit effects" => "精简弹道和命中特效",
+        "Default tracers, minus blood and impact debris on heroes." => {
+            "使用默认弹道，移除英雄身上的血迹和撞击碎屑。"
+        }
+        "Fainter tracers. No bullet impacts, blood or headshot effects." => {
+            "更淡的弹道，移除子弹撞击、血迹和爆头特效。"
+        }
+        "Low detail map" => "低细节地图",
+        "414 textures and 676 materials swapped for low-detail versions." => {
+            "将 414 个纹理和 676 个材质替换为低细节版本。"
+        }
+        "Brighter lighting" => "更明亮的光照",
+        "Brighter, flatter lighting with vignette, base bloom, and lamp/storm glow removed." => {
+            "光照更明亮均匀，移除暗角、基础泛光以及灯光和风暴光晕。"
+        }
+        "Cloth simulation off" => "关闭布料模拟",
+        "Coats, capes, skirts and dresses removed from the 17 heroes that have them. Removes model shading." => {
+            "移除 17 名英雄的外套、披风和裙装，并移除模型着色。"
+        }
+        "Not compatible with other mods that replace hero models." => {
+            "与其他替换英雄模型的模组不兼容。"
+        }
+        "Ragdolls off" => "关闭布娃娃效果",
+        "Heroes and troopers don't ragdoll when they die." => {
+            "英雄和小兵死亡时不再使用布娃娃效果。"
+        }
+        "Players caught in Doorman's ultimate sometimes fade." => {
+            "被 Doorman 终极技能困住的玩家有时会淡出。"
+        }
+        "jcStani's HP Bars" => "jcStani 的生命条",
+        "Performance-neutral hero health bars (blue for allies, yellow for enemies, HP number above enemy bars)." => {
+            "不影响性能的英雄生命条（友方蓝色、敌方黄色，敌人生命条上方显示生命值）。"
+        }
+        "Health tick lines off" => "关闭生命条刻度线",
+        "For custom health bars without ticks (jcStani's HP Bars or HP Bar Builder)." => {
+            "用于无刻度的自定义生命条（jcStani's HP Bars 或 HP Bar Builder）。"
+        }
+        "Also removes tick lines from stock health bars and HP Bar Builder styles that use them." => {
+            "也会移除原版生命条及 HP Bar Builder 中使用刻度线的样式的刻度线。"
+        }
+        "Recommended Video Settings" => "推荐视频设置",
+        "Sets the quality options in your video.txt to the game's lowest: no ambient occlusion, bloom, anti-aliasing, upscaler, depth of field or motion blur, low shadows, fog, textures and shaders, and the render scale to 100%. Resolution and window mode stay as they are." => {
+            "将 video.txt 中的画质选项设为游戏最低：关闭环境光遮蔽、泛光、抗锯齿、超分辨率、景深和动态模糊，阴影、雾、纹理和着色器设为低，渲染比例设为 100%。分辨率和窗口模式保持不变。"
+        }
+        _ => s,
+    }
 }
 
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
@@ -224,12 +314,12 @@ impl Canvas<'_> {
         let x = w - 20. - self.width(site, Body);
         self.text(x, 25., site, Body, GOLD);
         self.link(rect(x, 20., w - 14. - x, 26.), SITE.into());
-        let x = 32. + self.text(20., 61., "GAME FOLDER", Caps, MUTED);
+        let x = 32. + self.text(20., 61., "游戏文件夹", Caps, MUTED);
         let (path, label, c) = match &app.cit {
-            Some(cit) => (steam::display_path(cit), "Change", FG),
+            Some(cit) => (steam::display_path(cit), "更改", FG),
             None => (
-                "Not found. Pick the folder Steam opens with Manage › Browse local files.".into(),
-                "Choose",
+                "未找到。请选择 Steam 中通过“管理 › 浏览本地文件”打开的文件夹。".into(),
+                "选择",
                 WARN,
             ),
         };
@@ -275,11 +365,11 @@ impl Canvas<'_> {
     ) -> f32 {
         let mut cx = x;
         if !item.choice_label.is_empty() {
-            cx += self.text(x, y + 8., &item.choice_label.to_uppercase(), Caps, MUTED) + 12.;
+            cx += self.text(x, y + 8., zh(&item.choice_label), Caps, MUTED) + 12.;
         }
         let start = cx;
         for c in &item.choice {
-            let pw = self.width(&c.title, Body) + 24.;
+            let pw = self.width(zh(&c.title), Body) + 24.;
             if cx + pw > right && cx > start {
                 cx = start;
                 y += 34.;
@@ -292,7 +382,7 @@ impl Canvas<'_> {
                 if selected { PANEL2 } else { Color::TRANSPARENT },
                 if selected { GOLD } else { LINE },
             );
-            self.center(r, &c.title, Body, if selected { FG } else { MUTED });
+            self.center(r, zh(&c.title), Body, if selected { FG } else { MUTED });
             self.hot(r, Action::Choose(item.id.clone(), c.id.clone()));
             cx += pw + 8.;
         }
@@ -300,12 +390,12 @@ impl Canvas<'_> {
         if let Some(c) = chosen
             && !c.text.is_empty()
         {
-            y += self.wrap(x, y + 2., right - x, &c.text, Small, MUTED) + 2.;
+            y += self.wrap(x, y + 2., right - x, zh(&c.text), Small, MUTED) + 2.;
         }
         y
     }
     fn fov(&mut self, x: f32, y: f32, f: &pack::Fov, s: &Selection) {
-        let start = x + self.text(x, y + 8., "FIELD OF VIEW", Caps, MUTED) + 12.;
+        let start = x + self.text(x, y + 8., "视野范围", Caps, MUTED) + 12.;
         let values = f.values();
         let v = s.fov.as_ref().unwrap_or(&f.default);
         let i = values.iter().position(|n| n == v).unwrap_or(0);
@@ -329,9 +419,9 @@ impl Canvas<'_> {
         let r = rect(start + 36., y, 151., 29.);
         self.panel(r, 6, PANEL2, LINE);
         let label = if v == "0" {
-            "Stock (your screen’s)".into()
+            "默认（屏幕设置）".into()
         } else if v == &f.default {
-            format!("{v}  (CompLock's)")
+            format!("{v}  （CompLock 推荐）")
         } else {
             v.clone()
         };
@@ -362,7 +452,7 @@ impl Canvas<'_> {
             chosen.filter(|c| c.stats()).unwrap_or(item)
         };
         let mut nx = right;
-        for (v, label) in [(&nums.low, "1% low"), (&nums.avg, "avg")] {
+        for (v, label) in [(&nums.low, "1% 低帧"), (&nums.avg, "平均")] {
             if v.is_empty() {
                 continue;
             }
@@ -372,7 +462,7 @@ impl Canvas<'_> {
             self.text(nx, y, v, Bold, if on { tone(v) } else { MUTED });
             nx -= 14.;
         }
-        let mut ax = x + self.text(x, y, &item.title, Bold, if on { FG } else { MUTED }) + 10.;
+        let mut ax = x + self.text(x, y, zh(&item.title), Bold, if on { FG } else { MUTED }) + 10.;
         if !base {
             self.hot(
                 rect(at.x, at.y, ax - at.x, pad + 25.),
@@ -380,7 +470,7 @@ impl Canvas<'_> {
             );
         }
         if let Some(u) = &item.updated {
-            let tag = format!("UPDATED {}", u.text.to_uppercase());
+            let tag = format!("更新于 {}", u.text);
             let tw = self.width(&tag, Caps) + if u.new { 24. } else { 0. };
             if ax + tw < nx {
                 let tr = rect(ax, y + 1., tw, 20.);
@@ -409,14 +499,14 @@ impl Canvas<'_> {
         let mut tw = right - x;
         match view.plan.and_then(|p| p.rows.get(&item.id)) {
             Some(Row::Installed) => {
-                let width = self.width("Installed", Small);
-                self.text(right - width, y + 2., "Installed", Small, GREEN);
+                let width = self.width("已安装", Small);
+                self.text(right - width, y + 2., "已安装", Small, GREEN);
                 tw -= width + 14.;
             }
             Some(Row::Update) => {
                 let r = rect(right - 84., y + 1., 84., 26.);
                 self.p.rect_filled(r, 6, GOLD);
-                self.center(r, "Update", Button, INK);
+                self.center(r, "更新", Button, INK);
                 self.hot(r, Action::Update(item.id.clone()));
                 tw -= 98.;
                 floor = r.bottom() + 4.;
@@ -428,12 +518,12 @@ impl Canvas<'_> {
             .as_ref()
             .filter(|_| s.included(item) && !s.enabled.contains(&item.id))
             .and_then(|id| view.pack.option.iter().find(|o| o.id == *id))
-            .map(|o| format!("Part of {}.", o.title));
+            .map(|o| format!("包含于“{}”。", zh(&o.title)));
         y += self.wrap(
             x,
             y,
             tw,
-            included.as_deref().unwrap_or(&item.text),
+            included.as_deref().unwrap_or_else(|| zh(&item.text)),
             Body,
             MUTED,
         );
@@ -443,7 +533,7 @@ impl Canvas<'_> {
                 .map(|c| &c.warn)
                 .filter(|w| !w.is_empty())
                 .unwrap_or(&item.warn);
-            y += self.wrap(x, y, tw, warn, Small, WARN);
+            y += self.wrap(x, y, tw, zh(warn), Small, WARN);
         }
         y = y.max(floor);
         if !item.choice.is_empty() {
@@ -454,13 +544,7 @@ impl Canvas<'_> {
             y += 34.;
         }
         if !item.toggles.is_empty() {
-            self.text(
-                left + 2.,
-                y + 10.,
-                &item.toggles_label.to_uppercase(),
-                Caps,
-                MUTED,
-            );
+            self.text(left + 2., y + 10., zh(&item.toggles_label), Caps, MUTED);
             y += 31.;
             for child in view.pack.option.iter().filter(|o| o.group == item.toggles) {
                 y = self.row(view, child, Kind::Sub, pos2(left, y), w - 2. * pad) + 6.;
@@ -493,7 +577,7 @@ impl Canvas<'_> {
             *scroll = (*scroll - self.ui.input(|i| i.smooth_scroll_delta.y)).max(0.);
         }
         let y0 = area.top() + 4. - scroll.round();
-        let mut y = self.group(y0, "Always in your pack");
+        let mut y = self.group(y0, "始终包含");
         for item in &view.pack.base {
             y = self.row(view, item, Kind::Base, pos2(20., y), w) + 8.;
         }
@@ -516,12 +600,12 @@ impl Canvas<'_> {
             if group.peek().is_none() {
                 continue;
             }
-            y = self.group(y, &g.title);
+            y = self.group(y, zh(&g.title));
             for o in group {
                 y = self.row(view, o, Kind::Option, pos2(20., y), w) + 8.;
             }
         }
-        y = self.group(y, "This PC");
+        y = self.group(y, "此电脑");
         let video = Item::video();
         y = self.row(view, &video, Kind::Option, pos2(20., y), w);
         self.p = previous;
@@ -584,54 +668,54 @@ fn status(app: &App) -> (String, Color, &'static str, bool) {
     if app.busy {
         let text = if app.total > 0 {
             format!(
-                "Working… {} of {}",
+                "正在处理… {} / {}",
                 bytes(app.progress.load(Ordering::Relaxed)),
                 bytes(app.total)
             )
         } else {
-            "Working…".into()
+            "正在处理…".into()
         };
-        return (text, FG, "Working…", false);
+        return (text, FG, "正在处理…", false);
     }
     if app.loading {
-        return ("Checking the pack…".into(), MUTED, "Install", false);
+        return ("正在检查资源包…".into(), MUTED, "安装", false);
     }
     if app.pack.is_none() {
-        return ("Couldn’t load the pack.".into(), WARN, "Try again", true);
+        return ("无法加载资源包。".into(), WARN, "重试", true);
     }
     if app.cit.is_none() {
         return (
-            "Deadlock's folder wasn't found. Choose it above.".into(),
+            "未找到 Deadlock 文件夹，请在上方选择。".into(),
             WARN,
-            "Choose folder",
+            "选择文件夹",
             true,
         );
     }
     let Some(p) = &app.plan else {
         let again = app.check_error.is_some();
         return (
-            "Checking the game folder…".into(),
+            "正在检查游戏文件夹…".into(),
             MUTED,
-            if again { "Try again" } else { "Checking…" },
+            if again { "重试" } else { "正在检查…" },
             again,
         );
     };
     if p.current() {
-        return ("Up to date.".into(), GREEN, "Up to date", false);
+        return ("已是最新版本。".into(), GREEN, "已是最新", false);
     }
     let tail = if p.bytes > 0 {
-        format!("  ·  {} to download", bytes(p.bytes))
+        format!("  ·  需下载 {}", bytes(p.bytes))
     } else {
         String::new()
     };
     if !p.installed {
-        return (format!("Not installed yet.{tail}"), FG, "Install", true);
+        return (format!("尚未安装。{tail}"), FG, "安装", true);
     }
     if p.pending {
         return (
-            format!("Apply saves this selection in the game folder.{tail}"),
+            format!("应用将把当前选择保存到游戏文件夹。{tail}"),
             FG,
-            "Apply",
+            "应用",
             true,
         );
     }
@@ -639,15 +723,20 @@ fn status(app: &App) -> (String, Color, &'static str, bool) {
         .rows
         .iter()
         .filter(|(_, s)| **s == Row::Update)
-        .map(|(id, _)| id.as_str())
+        .map(|(id, _)| {
+            app.pack
+                .as_ref()
+                .and_then(|pack| {
+                    pack.base
+                        .iter()
+                        .chain(&pack.option)
+                        .find(|item| item.id == *id)
+                })
+                .map_or(id.as_str(), |item| zh(&item.title))
+        })
         .collect::<Vec<_>>()
-        .join(", ");
-    (
-        format!("Updates available: {names}.{tail}"),
-        FG,
-        "Update all",
-        true,
-    )
+        .join("、");
+    (format!("有可用更新：{names}。{tail}"), FG, "全部更新", true)
 }
 
 pub fn draw(ui: &mut Ui, app: &mut App) {
@@ -695,7 +784,7 @@ pub fn draw(ui: &mut Ui, app: &mut App) {
             .on_hover_text(text);
     }
     let more = rect(w - 60., y + 8., 52., 28.);
-    c.text(w - 20. - c.width("More", Body), y + 14., "More", Body, GOLD);
+    c.text(w - 20. - c.width("更多", Body), y + 14., "更多", Body, GOLD);
     if !app.busy
         && !app.confirming_removal
         && ui
@@ -706,12 +795,12 @@ pub fn draw(ui: &mut Ui, app: &mut App) {
         app.more = !app.more;
     }
     if let Some(pack) = &app.pack {
-        c.text(20., y + 44., "ESTIMATED FPS GAIN", Caps, MUTED);
+        c.text(20., y + 44., "预计帧率提升", Caps, MUTED);
         let mut x = 20.;
         for (v, label) in pack
             .estimate(&app.selection)
             .into_iter()
-            .zip(["avg", "1% low"])
+            .zip(["平均", "1% 低帧"])
         {
             let number = format!("{:+.1}%", v * 100.).replace('-', "−");
             x += c.text(x, y + 58., &number, Big, tone(&number)) + 5.;
@@ -733,18 +822,10 @@ pub fn draw(ui: &mut Ui, app: &mut App) {
         let mut top = r.top() + 31.;
         c.active = !app.busy && !app.loading;
         for (label, enabled, action) in [
-            ("Check for updates now", true, Action::Refresh),
-            (
-                "Open the addons folder",
-                app.cit.is_some(),
-                Action::OpenFolder,
-            ),
-            (
-                "Remove CompLock from the game…",
-                app.can_remove,
-                Action::Remove,
-            ),
-            ("Open the log", true, Action::Log),
+            ("立即检查更新", true, Action::Refresh),
+            ("打开 addons 文件夹", app.cit.is_some(), Action::OpenFolder),
+            ("从游戏中移除 CompLock…", app.can_remove, Action::Remove),
+            ("打开日志", true, Action::Log),
         ] {
             let row = rect(r.left() + 4., top, r.width() - 8., 33.);
             if enabled {
@@ -784,23 +865,23 @@ pub fn draw(ui: &mut Ui, app: &mut App) {
             .show(ui.ctx(), |ui| {
                 ui.set_width(356.);
                 ui.label(
-                    RichText::new("Remove CompLock from Deadlock?")
+                    RichText::new("从 Deadlock 中移除 CompLock？")
                         .font(Big.font())
                         .color(FG),
                 );
                 ui.add_space(6.);
                 ui.label(
-                    RichText::new("Other mods in addons will stay in place.")
+                    RichText::new("addons 中的其他模组将保留。")
                         .font(Body.font())
                         .color(MUTED),
                 );
                 ui.add_space(18.);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let remove =
-                        egui::Button::new(RichText::new("Remove").font(Bold.font()).color(INK))
+                        egui::Button::new(RichText::new("移除").font(Bold.font()).color(INK))
                             .fill(GOLD);
                     let cancel =
-                        egui::Button::new(RichText::new("Cancel").font(Body.font()).color(FG))
+                        egui::Button::new(RichText::new("取消").font(Body.font()).color(FG))
                             .fill(PANEL2);
                     let accepted = ui.add_sized([96., 34.], remove).clicked();
                     if ui.add_sized([96., 34.], cancel).clicked() {
