@@ -1,57 +1,50 @@
-# CompLock
+# CompLock 简体中文版
 
-## 简体中文版
+这是基于 [CompLock v0.1.0](https://github.com/jcStanii/Complock-App) 的非官方简体中文版本，用于安装和更新 Deadlock 的 [CompLock 模组包](https://deadlockconfig.com/)。你可以选择 HUD、视野和性能优化模组，并单独或一次性更新它们。
 
-本分支基于上游 CompLock v0.1.0，界面使用简体中文，模组名称、文件路径和技术标识保留原文。下载本仓库发布页中的 Windows 版本后运行；程序未签名，Windows SmartScreen 可能显示警告。使用前请关闭 Deadlock 并确认游戏目录。
+**[下载 Windows 简体中文版](https://github.com/Luxingzhi0505/Complock-App/releases/download/zh-cn-0.1.0/CompLock-ZH-CN.exe)** · [发布页面及校验文件](https://github.com/Luxingzhi0505/Complock-App/releases/tag/zh-cn-0.1.0) · [上游项目](https://github.com/jcStanii/Complock-App)
 
-本项目继续使用上游签名数据验证和更新机制。在线数据更新后新增或更改的内容可能暂时显示英文。上游项目及许可见 [jcStanii/Complock-App](https://github.com/jcStanii/Complock-App) 和 [LICENSE](LICENSE)。
+下载后运行 `CompLock-ZH-CN.exe`，无需安装程序或管理员权限。使用前请关闭 Deadlock，并检查**游戏文件夹**；如果路径不正确，点击**更改**并选择 Deadlock 文件夹。选择所需选项后点击安装。
 
----
+本汉化版目前发布 Windows 可执行文件。模组名称、文件路径和技术标识保留原文；在线数据更新后新增或更改的文案可能暂时显示英文。
 
-Install the [CompLock pack](https://deadlockconfig.com/) for Deadlock on Windows or Linux. Choose your HUD, field of view and performance mods, then update them individually or all at once.
+## 更改或移除模组包
 
-**[Download for Windows](https://github.com/jcStanii/Complock-App/releases/latest/download/CompLock.exe)** · **[Download for Linux (x86-64)](https://github.com/jcStanii/Complock-App/releases/latest/download/CompLock-linux-x86_64.tar.gz)** · [Releases and checksums](https://github.com/jcStanii/Complock-App/releases/latest)
+- **应用**：保存选择的更改。
+- **更新**：更新单个模组；**全部更新**：安装模组包中所有可用更新。
+- **更多 → 从游戏中移除 CompLock**：移除 CompLock 文件并恢复备份的设置。之后由你修改过的文件会被保留。
 
-- **Windows** — Run `CompLock.exe`. No installer or administrator access required.
-- **Linux** — Extract the archive, open the `CompLock` folder and run `./complock`.
+## 程序会更改什么
 
-Close Deadlock and check **Game folder**. If the path is wrong, click **Change** and select your Deadlock folder. Choose your options and click **Install**.
-
-| Choose your pack | Update a mod |
-| :---: | :---: |
-| [![CompLock showing HUD options, field of view and the Install button](screenshots/install.png)](screenshots/install.png) | [![CompLock showing an available HUD++ update and the Update all button](screenshots/update.png)](screenshots/update.png) |
-
-## Change or remove your pack
-
-- **Apply** saves changes to your selection.
-- **Update** updates one mod. **Update all** installs every available update for your pack.
-- **More → Remove CompLock from the game** removes CompLock’s files and restores backed-up settings. Files you edited afterward stay in place.
-
-## What changes
-
-| Location | What CompLock does |
+| 位置 | 操作 |
 | --- | --- |
-| `game/citadel/addons/` | Installs your selected mods in free VPK slots. It moves only its own files to keep the load order. |
-| `game/citadel/gameinfo.gi` | Applies the pack’s engine settings and preserves existing mod search paths. |
-| `video.txt` | **Recommended Video Settings** sets graphics quality to Low and render scale to 100% for Steam accounts on this PC. Turn it off before installing to keep your settings. Resolution and window mode stay unchanged. |
-| `%LOCALAPPDATA%\CompLock-Rust\` or `~/.local/share/CompLock-Rust/` | Stores the game folder path, log and cached pack data. |
+| `game/citadel/addons/` | 将所选模组安装到空闲的 VPK 槽位，并仅移动 CompLock 自己的文件以保持加载顺序。 |
+| `game/citadel/gameinfo.gi` | 应用模组包的引擎设置，并保留已有模组搜索路径。 |
+| `video.txt` | **推荐视频设置**将此电脑上 Steam 账户的画质设为低、渲染比例设为 100%。如需保留原有设置，请在安装前关闭此选项。分辨率和窗口模式不变。 |
+| `%LOCALAPPDATA%\CompLock-Rust\` | 存储游戏文件夹路径、日志和缓存的模组包数据。 |
 
-CompLock backs up settings before editing them. Backups are saved next to the original file with a `.complock-bak` suffix.
+CompLock 会在修改设置前创建备份，备份文件位于原文件旁，文件名带有 `.complock-bak` 后缀。
 
-## Verify your download
+## 验证下载文件
 
-The Windows executable is unsigned and may trigger a SmartScreen warning. Compare the result below with `SHA256SUMS.txt` from the [same release](https://github.com/jcStanii/Complock-App/releases).
+Windows 可执行文件未签名，可能触发 SmartScreen 警告。可以在 PowerShell 中运行以下命令，并将输出与[同一发布页面](https://github.com/Luxingzhi0505/Complock-App/releases/tag/zh-cn-0.1.0)的 `SHA256SUMS-ZH-CN.txt` 比较：
 
 ```powershell
-Get-FileHash .\CompLock.exe -Algorithm SHA256
+Get-FileHash .\CompLock-ZH-CN.exe -Algorithm SHA256
 ```
 
-On Linux, save the archive and `SHA256SUMS.txt` in the same folder and run `sha256sum --check --ignore-missing SHA256SUMS.txt`.
+## 从源码构建
 
-To build from source on either platform, install [Rust](https://rustup.rs/) and run `cargo build --release --locked`. The executable is in `target/release/`.
+安装 [Rust](https://rustup.rs/)，在源码目录中运行：
 
-## Privacy
+```shell
+cargo build --release --locked
+```
 
-No account, telemetry or analytics. CompLock fetches pack updates from [deadlockconfig.com](https://deadlockconfig.com/) and verifies the signed pack data and each downloaded file before changing your game.
+生成的程序位于 `target/release/`。
 
-By [jcStanii](https://github.com/jcStanii) · [MIT license](LICENSE)
+## 隐私与许可
+
+程序不使用账户、遥测或分析功能。CompLock 从 [deadlockconfig.com](https://deadlockconfig.com/) 获取模组包更新，并在更改游戏文件前验证签名数据和每个下载文件。
+
+上游作者：[jcStanii](https://github.com/jcStanii)。本项目遵循 [MIT 许可证](LICENSE)。
